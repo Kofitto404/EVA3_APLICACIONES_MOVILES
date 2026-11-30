@@ -94,6 +94,12 @@ docker compose up -d                      # levanta MongoDB 7 en el puerto 27017
 ./gradlew :users-service:bootRun          # http://localhost:8081
 ./gradlew :tickets-service:bootRun        # http://localhost:8082
 ```
+Verificación en el navegador:
+
+Users Service: http://localhost:8081/api/users
+
+Tickets Service: http://localhost:8082/api/categories
+
 Al primer arranque, cada servicio crea los datos de prueba (`DataSeeder`). Se puede cambiar la base con la variable de entorno `MONGODB_URI`.
 
 ### App móvil
