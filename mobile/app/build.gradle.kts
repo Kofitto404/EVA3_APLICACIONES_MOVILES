@@ -23,6 +23,31 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("../keystore/panalsuite-academico.jks")
+            storePassword = "panalsuite2026"
+            keyAlias = "panalsuite"
+            keyPassword = "panalsuite2026"
+            enableV1Signing = true
+            enableV3Signing = true
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Genera el reporte de cobertura de los tests unitarios (JaCoCo integrado en AGP)
+            enableUnitTestCoverage = true
+        }
+        release {
+            signingConfig = signingConfigs.getByName("release")
+
+            optimization {
+                enable = false
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // Genera el reporte de cobertura de los tests unitarios (JaCoCo integrado en AGP)
