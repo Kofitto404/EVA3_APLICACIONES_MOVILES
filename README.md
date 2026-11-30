@@ -160,14 +160,16 @@ keytool -printcert -jarfile mobile/release/panalsuite-release.apk        # firma
 | Retrofit + Gson + OkHttp | Consumo de microservicios y de la API externa (JSON sobre HTTP) |
 | Almacenamiento local (`Persistence`, archivos JSON) | Cache de datos y sesión en el teléfono |
 | MediaPlayer | Recurso nativo: reproducción de sonido |
+| MongoDB | Base de datos de los microservicios (bases panalsuite_users y panalsuite_tickets) |
 | Spring Boot 3.3 (Java 17) | Microservicios `users-service` y `tickets-service` |
-| Spring Data | Persistencia de las entidades |
+| Spring Data MongoDB | Persistencia de las entidades |
 | Spring Validation | Validación de los datos que llegan a los endpoints |
 | Open-Meteo | API externa de clima |
 | JUnit 4, MockK, kotlinx-coroutines-test | Pruebas unitarias de ViewModel, repositorios y red |
 | JaCoCo | Medición de cobertura (mínimo 80% de la lógica) |
 | Gradle (Kotlin DSL) | Compilación, pruebas, firma y APK |
 | Git y GitHub | Control de versiones y trabajo en equipo (ramas y commits por integrante) |
+
 
 ## Estructura del repositorio
 
