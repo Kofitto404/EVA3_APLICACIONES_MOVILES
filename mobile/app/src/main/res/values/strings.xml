@@ -1,12 +1,15 @@
 <resources>
     <!-- LOGIN -->
     <string name="app_name">PanalSuite</string>
-    <string name="login_email_label">Email or ID</string>
-    <string name="login_password_label">Password</string>
-    <string name="login_show_password">Show password</string>
-    <string name="login_hide_password">Hide password</string>
-    <string name="login_forgot_password">Forgot password?</string>
-    <string name="login_button">Login</string>
+    <string name="login_email_label">Correo o ID</string>
+    <string name="login_password_label">Contraseña</string>
+    <string name="login_show_password">Mostrar contraseña</string>
+    <string name="login_hide_password">Ocultar contraseña</string>
+    <string name="login_forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="login_button">Entrar</string>
+    <string name="login_title">Inicia sesión</string>
+    <string name="login_subtitle">Ingresa con tu correo o tu ID</string>
+    <string name="login_tagline">Bzzzt</string>
     <string name="home_title">Homescreen</string>
     <string name="home_placeholder">WIP :3c</string>
     <string name="home_logout">Logout</string>
@@ -15,6 +18,8 @@
     <string name="debug_menu_autofill">Autofill</string>
     <string name="debug_menu_autofill_done">Created %1$d tickets and %2$d teams</string>
     <string name="debug_menu_autofill_already">Demo data was already loaded</string>
+    <string name="debug_menu_weather_show">Ver clima de Santiago</string>
+    <string name="debug_menu_weather_hide">Ocultar clima</string>
 
 
     <!-- Menus -->

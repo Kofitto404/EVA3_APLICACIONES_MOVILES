@@ -1,6 +1,5 @@
 package com.example.panalsuite.ui.home
 
-import com.example.panalsuite.ui.components.WeatherCard
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -196,7 +195,6 @@ private fun HomeContent(
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             HomeHeader(name = user.name, role = user.role.name, onMenuClick = onMenuClick)
-            WeatherCard()
             TicketSearchBar(filters = filters, onFiltersChange = onFiltersChange)
             if (!searching && !canSeeAll) {
                 PinnedTicketsCard(userId = user.idUser, onTicketClick = onTicketClick)
