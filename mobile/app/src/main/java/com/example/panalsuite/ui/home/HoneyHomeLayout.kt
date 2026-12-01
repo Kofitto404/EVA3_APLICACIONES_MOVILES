@@ -41,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -56,6 +57,7 @@ import com.example.panalsuite.R
 import com.example.panalsuite.ui.components.HexLogo
 import com.example.panalsuite.ui.components.HoneyDeep
 import com.example.panalsuite.ui.components.HoneyLight
+import com.example.panalsuite.ui.components.HexagonShape
 import com.example.panalsuite.ui.components.HoneySheetShape
 import com.example.panalsuite.ui.components.HoneycombPattern
 import com.example.panalsuite.ui.components.Ink
@@ -72,6 +74,104 @@ internal fun HoneyHomeLayout(
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
     bottomPadding: Dp = 16.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    HoneySheetLayout(
+        modifier = modifier,
+        bottomPadding = bottomPadding,
+        hero = { isVisible, heroModifier ->
+            HomeHero(
+                name = name,
+                role = role,
+                isVisible = isVisible,
+                onMenuClick = onMenuClick,
+                modifier = heroModifier
+            )
+        },
+        content = content
+    )
+}
+
+/**
+ * Misma estructura para pantallas internas (Mis tickets, Perfil): el hero lo arma
+ * quien llama con [heroContent] (por ejemplo [PageTitle]).
+ */
+@Composable
+internal fun HoneyPageLayout(
+    heroContent: @Composable ColumnScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    bottomPadding: Dp = 16.dp,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    HoneySheetLayout(
+        modifier = modifier,
+        bottomPadding = bottomPadding,
+        hero = { isVisible, heroModifier ->
+            Box(
+                modifier = heroModifier
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(HoneyLight, HoneyDeep)))
+            ) {
+                HoneycombPattern(
+                    isVisible = isVisible,
+                    modifier = Modifier.matchParentSize()
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .statusBarsPadding()
+                        .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 32.dp),
+                    content = heroContent
+                )
+            }
+        },
+        content = content
+    )
+}
+
+@Composable
+internal fun PageTitle(title: String, subtitle: String? = null) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.headlineMedium,
+        fontWeight = FontWeight.ExtraBold,
+        letterSpacing = (-0.5).sp,
+        color = Ink
+    )
+    if (subtitle != null) {
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyLarge,
+            color = Ink.copy(alpha = 0.8f)
+        )
+    }
+}
+
+// Hexagono con iniciales, para el perfil
+@Composable
+internal fun HexAvatar(initials: String, size: Dp = 104.dp) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .shadow(10.dp, HexagonShape, ambientColor = Ink, spotColor = Ink)
+            .background(MaterialTheme.colorScheme.background),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = initials,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = Ink
+        )
+    }
+}
+
+@Composable
+private fun HoneySheetLayout(
+    modifier: Modifier,
+    bottomPadding: Dp,
+    hero: @Composable (isVisible: Boolean, modifier: Modifier) -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
     var isVisible by remember { mutableStateOf(false) }
@@ -93,13 +193,7 @@ internal fun HoneyHomeLayout(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            HomeHero(
-                name = name,
-                role = role,
-                isVisible = isVisible,
-                onMenuClick = onMenuClick,
-                modifier = Modifier.onSizeChanged { heroHeightPx = it.height }
-            )
+            hero(isVisible, Modifier.onSizeChanged { heroHeightPx = it.height })
 
             AnimatedVisibility(
                 visible = isVisible,
@@ -224,7 +318,7 @@ private fun HeroIconButton(
 
 // Pildora tinta con texto miel: misma pareja de colores que el boton del login
 @Composable
-private fun RoleChip(text: String) {
+internal fun RoleChip(text: String) {
     Surface(
         shape = RoundedCornerShape(50),
         color = Ink

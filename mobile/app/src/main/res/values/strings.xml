@@ -42,6 +42,10 @@
     <string name="home_greeting">Welcome, %1$s!</string>
     <string name="home_greeting_subtitle">%1$s</string>
     <string name="home_open_menu">Open menu</string>
+    <plurals name="tickets_count">
+        <item quantity="one">%1$d ticket</item>
+        <item quantity="other">%1$d tickets</item>
+    </plurals>
     <string name="home_search_hint">Search</string>
     <string name="home_permissions_title">%1$s Permissions</string>
     <string name="home_recent_tickets">Recent Tickets</string>

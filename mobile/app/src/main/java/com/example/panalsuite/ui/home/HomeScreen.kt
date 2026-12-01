@@ -2,6 +2,11 @@ package com.example.panalsuite.ui.home
 
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -135,7 +140,10 @@ fun HomeScreen(
         ) { innerPadding ->
             // El home dibuja su hero bajo la barra de estado; el resto de pestanas respeta el inset
             val layoutDirection = LocalLayoutDirection.current
-            val heroTab = tabs[selectedIndex].type == TabType.HOME
+            val heroTab = when (tabs[selectedIndex].type) {
+                TabType.HOME, TabType.TICKETS, TabType.PROFILE -> true
+                else -> false
+            }
             Box(
                 modifier = Modifier.padding(
                     start = innerPadding.calculateStartPadding(layoutDirection),
@@ -350,31 +358,75 @@ internal fun EmptyStateText(text: String) {
     )
 }
 
+// "ViewSystemTray" -> "View System Tray"
+private fun String.splitCamelCase(): String =
+    replace(Regex("(?<=[a-z])(?=[A-Z])"), " ")
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PermissionsCard(role: Role) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                text = stringResource(R.string.home_permissions_title, role.name),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            role.permits.forEach { permission ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.VerifiedUser,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
                 Text(
-                    text = "• ${permission.name}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = stringResource(R.string.home_permissions_title, role.name),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                role.permits.forEach { permission ->
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(start = 10.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = permission.name.splitCamelCase(),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -411,40 +463,37 @@ private fun TicketsContent(
     onFiltersChange: (TicketFilters) -> Unit,
     onTicketClick: (Long) -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    val isCommonUser = user.role == Role.CommonUser
+    val tickets = if (isCommonUser) {
+        TicketRepository.searchTicketsByUser(user.idUser, filters)
+    } else {
+        TicketRepository.searchTicketsAssignedTo(user.idUser, filters)
+    }
+    val resources = LocalResources.current
+
+    HoneyPageLayout(
+        heroContent = {
+            PageTitle(
+                title = stringResource(if (isCommonUser) R.string.tab_my_tickets else R.string.tab_assigned),
+                subtitle = resources.getQuantityString(R.plurals.tickets_count, tickets.size, tickets.size)
+            )
+        }
     ) {
-        if (user.role == Role.CommonUser) {
-            TicketSearchBar(filters = filters, onFiltersChange = onFiltersChange)
+        TicketSearchBar(filters = filters, onFiltersChange = onFiltersChange)
 
-            val myTickets = TicketRepository.searchTicketsByUser(user.idUser, filters)
-            if (myTickets.isEmpty()) {
-                EmptyStateText(
-                    text = stringResource(
-                        if (filters.isActive) R.string.tickets_no_results else R.string.tickets_empty
-                    )
+        if (tickets.isEmpty()) {
+            EmptyStateText(
+                text = stringResource(
+                    when {
+                        filters.isActive -> R.string.tickets_no_results
+                        isCommonUser -> R.string.tickets_empty
+                        else -> R.string.tickets_assigned_empty
+                    }
                 )
-            } else {
-                myTickets.forEach { ticket ->
-                    TicketCard(ticket = ticket, onClick = { onTicketClick(ticket.idTicket) })
-                }
-            }
+            )
         } else {
-            TicketSearchBar(filters = filters, onFiltersChange = onFiltersChange)
-
-            val assignedTickets = TicketRepository.searchTicketsAssignedTo(user.idUser, filters)
-            if (assignedTickets.isEmpty()) {
-                EmptyStateText(
-                    text = stringResource(
-                        if (filters.isActive) R.string.tickets_no_results else R.string.tickets_assigned_empty
-                    )
-                )
-            } else {
-                assignedTickets.forEach { ticket ->
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                tickets.forEach { ticket ->
                     TicketCard(ticket = ticket, onClick = { onTicketClick(ticket.idTicket) })
                 }
             }
@@ -492,55 +541,68 @@ private fun PlaceholderContent(tab: BottomTab) {
 
 @Composable
 private fun ProfileContent(user: User, onLogoutClick: () -> Unit) {
+    HoneyPageLayout(
+        heroContent = { ProfileHero(user = user) },
+        content = {
+            PermissionsCard(role = user.role)
+            LogoutButton(onClick = onLogoutClick)
+        }
+    )
+}
+
+@Composable
+private fun ProfileHero(user: User) {
+    val initials = listOf(user.name, user.lastName)
+        .mapNotNull { name -> name.firstOrNull() }
+        .joinToString(separator = "")
+        .uppercase()
+    val fullName = user.name + " " + user.lastName
+
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Spacer(modifier = Modifier.height(24.dp))
-        Box(
-            modifier = Modifier
-                .size(96.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Person,
-                contentDescription = null,
-                modifier = Modifier.size(56.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        }
+        HexAvatar(initials = initials)
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "${user.name} ${user.lastName}",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground
+            text = fullName,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.ExtraBold,
+            color = Ink,
+            textAlign = TextAlign.Center
         )
         Text(
             text = user.email,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = Ink.copy(alpha = 0.8f)
         )
-        Text(
-            text = stringResource(R.string.profile_role, user.role.name),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Spacer(modifier = Modifier.height(24.dp))
-        PermissionsCard(role = user.role)
-        Spacer(modifier = Modifier.height(32.dp))
-        OutlinedButton(onClick = onLogoutClick) {
-            Icon(imageVector = Icons.AutoMirrored.Rounded.Logout, contentDescription = null)
-            Spacer(modifier = Modifier.size(8.dp))
-            Text(text = stringResource(R.string.home_logout))
-        }
+        Spacer(modifier = Modifier.height(12.dp))
+        RoleChip(text = user.role.name)
     }
 }
+
+// Pildora con borde tinta: la contraparte "suave" del boton principal
+@Composable
+private fun LogoutButton(onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(56.dp),
+        shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(1.5.dp, Ink),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink)
+    ) {
+        Icon(imageVector = Icons.AutoMirrored.Rounded.Logout, contentDescription = null)
+        Spacer(modifier = Modifier.size(8.dp))
+        Text(
+            text = stringResource(R.string.home_logout),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
 @Composable
 private fun NewTicketButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     // Mismo boton tinta en pildora del login
