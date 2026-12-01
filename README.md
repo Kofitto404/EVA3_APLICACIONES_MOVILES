@@ -113,7 +113,6 @@ Al primer arranque, cada servicio crea los datos de prueba (`DataSeeder`). Se pu
 cd mobile
 ./gradlew testDebugUnitTest       # ejecuta las pruebas (JUnit + MockK + coroutines-test)
 ./gradlew jacocoLogicReport       # reporte HTML: app/build/reports/jacoco/jacocoLogicReport/html/index.html
-./gradlew jacocoLogicVerify       # falla si la cobertura de la lógica es menor a 80%
 ```
 La cobertura mide la lógica (ViewModel, repositorios, red y permisos) y excluye pantallas Compose, navegación, tema, `MainActivity` y clases que solo son datos.
 
@@ -121,6 +120,7 @@ La cobertura mide la lógica (ViewModel, repositorios, red y permisos) y excluye
 ```bash
 cd mobile
 ./gradlew assembleRelease
+copy app\build\outputs\apk\release\app-release.apk release\panalsuite-release.apk
 # Resultado: app/build/outputs/apk/release/app-release.apk
 # Copia entregada: release/panalsuite-release.apk
 ```
