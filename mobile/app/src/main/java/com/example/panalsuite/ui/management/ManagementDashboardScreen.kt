@@ -25,7 +25,7 @@ import com.example.panalsuite.repository.TeamRepository
 import com.example.panalsuite.repository.TicketRepository
 import com.example.panalsuite.repository.UserRepository
 import com.example.panalsuite.ui.home.EmptyStateText
-import com.example.panalsuite.ui.home.HomeHeader
+import com.example.panalsuite.ui.home.HoneyHomeLayout
 
 @Composable
 fun ManagementDashboardScreen(
@@ -37,14 +37,11 @@ fun ManagementDashboardScreen(
     val stats = TicketRepository.getStats(user, Permissions.ViewDashboard)
     val teams = TeamRepository.getTeams()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    HoneyHomeLayout(
+        name = user.name,
+        role = user.role.name,
+        onMenuClick = onMenuClick
     ) {
-        HomeHeader(name = user.name, role = user.role.name, onMenuClick = onMenuClick)
         Text(
             text = stringResource(R.string.dashboard_title),
             style = MaterialTheme.typography.titleLarge,

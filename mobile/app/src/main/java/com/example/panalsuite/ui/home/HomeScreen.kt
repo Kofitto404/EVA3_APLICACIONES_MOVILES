@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
@@ -48,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +66,8 @@ import com.example.panalsuite.model.User
 import com.example.panalsuite.repository.Session
 import com.example.panalsuite.repository.TicketRepository
 import com.example.panalsuite.ui.admin.AdminScreen
+import com.example.panalsuite.ui.components.HoneyLight
+import com.example.panalsuite.ui.components.Ink
 import com.example.panalsuite.ui.components.TicketCard
 import com.example.panalsuite.ui.management.ManagementDashboardScreen
 import com.example.panalsuite.ui.management.ManagementSummaryScreen
@@ -127,7 +133,17 @@ fun HomeScreen(
                 }
             }
         ) { innerPadding ->
-            Box(modifier = Modifier.padding(innerPadding)) {
+            // El home dibuja su hero bajo la barra de estado; el resto de pestanas respeta el inset
+            val layoutDirection = LocalLayoutDirection.current
+            val heroTab = tabs[selectedIndex].type == TabType.HOME
+            Box(
+                modifier = Modifier.padding(
+                    start = innerPadding.calculateStartPadding(layoutDirection),
+                    end = innerPadding.calculateEndPadding(layoutDirection),
+                    top = if (heroTab) 0.dp else innerPadding.calculateTopPadding(),
+                    bottom = innerPadding.calculateBottomPadding()
+                )
+            ) {
                 when (tabs[selectedIndex].type) {
                     TabType.HOME -> when (user.role) {
                         Role.Supervisor -> SupervisorHomeContent(
@@ -182,19 +198,13 @@ private fun HomeContent(
     val searching = (isCommonUser || canSeeAll) && filters.isActive
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(
-                    start = 20.dp,
-                    top = 12.dp,
-                    end = 20.dp,
-                    bottom = if (user.role == Role.CommonUser) 88.dp else 12.dp
-                ),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+        HoneyHomeLayout(
+            name = user.name,
+            role = user.role.name,
+            onMenuClick = onMenuClick,
+            // Deja espacio para que el boton flotante no tape el ultimo ticket
+            bottomPadding = if (user.role == Role.CommonUser) 96.dp else 16.dp
         ) {
-            HomeHeader(name = user.name, role = user.role.name, onMenuClick = onMenuClick)
             TicketSearchBar(filters = filters, onFiltersChange = onFiltersChange)
             if (!searching && !canSeeAll) {
                 PinnedTicketsCard(userId = user.idUser, onTicketClick = onTicketClick)
@@ -245,42 +255,6 @@ private fun HomeContent(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = 20.dp, bottom = 20.dp)
-            )
-        }
-    }
-}
-
-@Composable
-internal fun HomeHeader(name: String, role: String, onMenuClick: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = onMenuClick) {
-            Icon(
-                imageVector = Icons.Rounded.Menu,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onBackground
-            )
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.home_greeting, name),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                text = stringResource(R.string.home_greeting_subtitle, role),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        IconButton(onClick = { /* TODO: notificaciones */ }) {
-            Icon(
-                imageVector = Icons.Rounded.Notifications,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
             )
         }
     }
@@ -422,7 +396,8 @@ internal fun SectionTitle(title: String, action: String? = null) {
         if (action != null) {
             Text(
                 text = action,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
             )
         }
@@ -568,14 +543,21 @@ private fun ProfileContent(user: User, onLogoutClick: () -> Unit) {
 }
 @Composable
 private fun NewTicketButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // Mismo boton tinta en pildora del login
     Button(
         onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp)
+        modifier = modifier.height(56.dp),
+        shape = RoundedCornerShape(28.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = HoneyLight),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
     ) {
         Icon(imageVector = Icons.Rounded.Add, contentDescription = null)
         Spacer(modifier = Modifier.size(8.dp))
-        Text(text = stringResource(R.string.home_new_ticket))
+        Text(
+            text = stringResource(R.string.home_new_ticket),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 

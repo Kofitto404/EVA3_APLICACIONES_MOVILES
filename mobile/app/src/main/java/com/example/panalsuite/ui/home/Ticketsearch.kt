@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -35,6 +36,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -52,6 +54,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.panalsuite.R
+import com.example.panalsuite.ui.components.HoneyFieldShape
+import com.example.panalsuite.ui.components.HoneyLight
+import com.example.panalsuite.ui.components.Ink
+import com.example.panalsuite.ui.components.honeyFieldColors
 import com.example.panalsuite.model.TicketFilters
 import com.example.panalsuite.model.TicketStatus
 import com.example.panalsuite.model.Urgency
@@ -97,7 +103,7 @@ fun TicketSearchBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        OutlinedTextField(
+        TextField(
             value = filters.query,
             onValueChange = { onFiltersChange(filters.copy(query = it)) },
             modifier = Modifier.weight(1f),
@@ -114,28 +120,28 @@ fun TicketSearchBar(
                 }
             },
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-            )
+            shape = HoneyFieldShape,
+            colors = honeyFieldColors()
         )
+        // Boton de filtros: tinta con icono miel, como el boton del login
         Box(
             modifier = Modifier
                 .size(56.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.primary),
+                .clip(HoneyFieldShape)
+                .background(Ink),
             contentAlignment = Alignment.Center
         ) {
-            IconButton(onClick = { showFilters = true }) {
+            IconButton(
+                onClick = { showFilters = true },
+                modifier = Modifier.fillMaxSize()
+            ) {
                 BadgedBox(
                     badge = { if (filters.hasAdvancedFilters) Badge() }
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Tune,
                         contentDescription = stringResource(R.string.filter_open),
-                        tint = MaterialTheme.colorScheme.onPrimary
+                        tint = HoneyLight
                     )
                 }
             }

@@ -31,14 +31,11 @@ fun SupervisorHomeContent(
         TicketRepository.getAllTickets(user)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+    HoneyHomeLayout(
+        name = user.name,
+        role = user.role.name,
+        onMenuClick = onMenuClick
     ) {
-        HomeHeader(name = user.name, role = user.role.name, onMenuClick = onMenuClick)
         TicketSearchBar(filters = filters, onFiltersChange = onFiltersChange)
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
